@@ -1,0 +1,35 @@
+# Blueprint do Render: cria o banco PostgreSQL e o backend (API).
+# No painel do Render: New > Blueprint > selecione este repositório.
+databases:
+  - name: tarefas-db
+    plan: free
+    databaseName: tarefas
+    user: tarefas
+
+services:
+  - type: web
+    name: tarefas-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tarefas-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 2h
+      # Preencha no painel com a URL do frontend na Vercel (ex.: https://seu-app.vercel.app)
+      - key: CORS_ORIGIN
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
